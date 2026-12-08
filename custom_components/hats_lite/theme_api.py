@@ -15,6 +15,7 @@ from .catalog import CatalogError
 from .theme_budget import FETCH_BUDGET
 from .theme_cache import HEX_COMMIT, THEME_CACHE, ThemeLoadError
 from .theme_fetch import ThemeFetchError, fetch_theme_yaml, validate_request
+from .theme_hide import is_placeholder
 from .theme_errors import (
     CATALOG_UNAVAILABLE,
     INVALID_REQUEST,
@@ -97,12 +98,13 @@ def summarize(themes):
     names = list(themes)
     if not names:
         return {"themes": {}, "names": [], "summary": True}
-    entry = themes[names[0]]
+    first = next((name for name in names if not is_placeholder(name)), names[0])
+    entry = themes[first]
     small = {"vars": _cap(entry.get("vars", {}))}
     modes = entry.get("modes")
     if modes:
         small["modes"] = {mode: _cap(values) for mode, values in modes.items()}
-    return {"themes": {names[0]: small}, "names": names, "summary": True}
+    return {"themes": {first: small}, "names": names, "summary": True}
 
 
 def _json_size(value):

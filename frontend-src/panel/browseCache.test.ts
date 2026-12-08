@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { THEME_CACHE_MAX, ThemeCache, type CachedTheme } from "./browseCache";
+import { THEME_CACHE_MAX, ThemeCache, firstTheme, type CachedTheme } from "./browseCache";
 
 beforeEach(() => localStorage.clear());
 
@@ -32,5 +32,30 @@ describe("ThemeCache recency", () => {
     const cache = filled();
     for (let i = 0; i < 30; i += 1) cache.set(`more${i}`, theme("m"));
     expect(cache.size).toBe(THEME_CACHE_MAX);
+  });
+});
+
+describe("firstTheme", () => {
+  it("skips placeholder blocks and returns the first real theme", () => {
+    const bundle = {
+      "____Common Base (Do Not Use)": { vars: { "primary-color": "#000" } },
+      "Metro Red": { vars: { "primary-color": "#e51400" } },
+    };
+    expect(firstTheme(bundle)?.name).toBe("Metro Red");
+  });
+});
+
+describe("ThemeCache load", () => {
+  it("drops placeholder names saved by an older version", () => {
+    localStorage.setItem(
+      "hats_lite_theme_cache",
+      JSON.stringify([
+        ["old@c1", { name: "____Common Base (Do Not Use)", vars: {} }],
+        ["ok@c1", { name: "Metro Red", vars: {} }],
+      ]),
+    );
+    const cache = new ThemeCache();
+    expect(cache.has("old@c1")).toBe(false);
+    expect(cache.get("ok@c1")?.name).toBe("Metro Red");
   });
 });

@@ -70,3 +70,21 @@ describe("an old server that rejects the theme field", () => {
     expect(Object.keys(opened.themes)).toEqual(["a", "b"]);
   });
 });
+
+describe("openBundle with placeholder blocks", () => {
+  const metro: CatalogEntry = { ...entry, full_name: "Madelena/Metrology-for-Hass" };
+  const themes = {
+    "____Common Base (Do Not Use)": { vars: { "primary-color": "#000" } },
+    "Metro Red": { vars: { "primary-color": "#e51400" } },
+  };
+
+  it("ignores a placeholder name stored by an older version", async () => {
+    localStorage.clear();
+    const send = vi.fn(async () => ({ themes, names: Object.keys(themes) }));
+    const hass = { connection: { sendMessagePromise: send } } as unknown as PanelHass;
+    const cache = new ThemeCache();
+    cache.set("Madelena/Metrology-for-Hass@c1", { name: "____Common Base (Do Not Use)", vars: {} }, themes);
+    const opened = await openBundle(hass, new KnownNames(), cache, new BundleCache(), metro);
+    expect(opened.theme).toBe("Metro Red");
+  });
+});

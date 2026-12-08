@@ -127,7 +127,7 @@ async def build_record(entry, fetch_yaml, fetch_lic, policy, previous=None):
     except ThemeError as err:
         return None, _failure_kind(err) or "invalid_theme"
     small = summarize(themes)
-    name = small["names"][0]
+    name = next(iter(small["themes"]))
     first = small["themes"][name]
     vars_ = first.get("vars", {})
     modes = first.get("modes", {})

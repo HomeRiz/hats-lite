@@ -4,8 +4,13 @@ All notable changes are listed here. The format follows Keep a Changelog and the
 
 ## [Unreleased]
 
+### Fixed
+
+- Theme files that start with blocks marked Do Not Use, such as Metrology, now open the preview on their first real theme. Installing them no longer ends with a message that Home Assistant has not loaded the theme.
+
 ### Changed
 
+- The tests run on Home Assistant 2025.7, the oldest supported version, and on the newest release.
 - The README explains the installation with the Marketplace and with HACS, where Themes appears afterwards, and what the two options of the integration do.
 
 ## [0.3.0] - 2026-11-13

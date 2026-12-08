@@ -3,6 +3,7 @@ import { fetchBundle } from "./browseFetch";
 import { entryKey } from "./browseFilters";
 import type { KnownNames } from "./browseNames";
 import type { CatalogEntry, PanelHass, ThemeBundle } from "./contract";
+import { firstVisibleName, isHiddenThemeName } from "./themeVisibility";
 
 const MAX_BUNDLES = 6;
 
@@ -61,12 +62,12 @@ export async function openBundle(
   guess?: string,
 ): Promise<OpenedBundle> {
   const key = entryKey(entry);
-  let theme = cache.get(key)?.name ?? guess;
+  let theme = [cache.get(key)?.name, guess].find((name) => name && !isHiddenThemeName(name));
   const full = cache.bundle(key);
   if (full && (!theme || Object.prototype.hasOwnProperty.call(full, theme))) {
     cache.touch(key);
     const names = known.of(entry.full_name, Object.keys(full));
-    return { themes: full, names, theme: theme ?? Object.keys(full)[0] };
+    return { themes: full, names, theme: theme ?? firstVisibleName(Object.keys(full)) };
   }
   if (!theme) {
     const probe = await fetchBundle(hass, known, entry, true);
@@ -79,7 +80,7 @@ export async function openBundle(
   }
   if (!theme) {
     const all = await fetchBundle(hass, known, entry);
-    return { themes: all.themes, names: all.names, theme: Object.keys(all.themes)[0] };
+    return { themes: all.themes, names: all.names, theme: firstVisibleName(Object.keys(all.themes)) };
   }
   const opened = await loadFileTheme(hass, known, bundles, entry, theme);
   const first = firstTheme(opened.themes);
