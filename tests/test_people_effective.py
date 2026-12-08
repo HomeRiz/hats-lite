@@ -149,6 +149,7 @@ async def test_removing_a_user_drops_their_data_and_open_ended_assignments(hass,
     await call(cast["clients"]["helper"], 1, "assign", user_id=cast["users"]["kid"].id, theme="Sunset")
     await call(cast["clients"]["helper"], 2, "own_set", theme="Midnight")
     await subscribe(kid)
+    await cast["clients"]["helper"].close()
     await hass.auth.async_remove_user(cast["users"]["helper"])
     await hass.async_block_till_done()
     store = store_of(hass)
