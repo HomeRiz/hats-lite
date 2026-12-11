@@ -19,6 +19,11 @@ def test_top_level_theme_files_are_listed_without_originals_or_placeholders(tmp_
     assert read_local_names(str(tmp_path)) == ["Made in HATS", "My Theme"]
 
 
+def test_an_original_installed_by_hats_is_listed_so_it_can_be_applied(tmp_path):
+    (tmp_path / "amberlight.yaml").write_text(ORIGINAL)
+    assert read_local_names(str(tmp_path)) == ["Amberlight"]
+
+
 def test_a_missing_folder_gives_an_empty_list(tmp_path):
     assert read_local_names(str(tmp_path / "none")) == []
 
