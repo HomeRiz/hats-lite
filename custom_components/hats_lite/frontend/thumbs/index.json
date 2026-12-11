@@ -6,7 +6,7 @@
   },
   "columns": 7,
   "rows": 20,
-  "hash": "2f4d1e1c8ded5425",
+  "hash": "c131358fba3ec9c5",
   "themes": [
     {
       "full_name": "3ative/3ative-blue-theme",
@@ -280,10 +280,10 @@
     },
     {
       "full_name": "Madelena/Metrology-for-Hass",
-      "commit": "3e85876",
+      "commit": "0564f52",
       "name": "________________________________________Common Base (Do Not Use)",
       "index": 27,
-      "license": null,
+      "license": "GPL-3.0",
       "dark": true,
       "light": true,
       "glass": false
@@ -300,7 +300,7 @@
     },
     {
       "full_name": "Nerwyn/material-you-theme",
-      "commit": "7896372",
+      "commit": "260a1f5",
       "name": "Material You",
       "index": 29,
       "license": "Apache-2.0",
@@ -580,7 +580,7 @@
     },
     {
       "full_name": "catthode/home-assistant",
-      "commit": "e6846ed",
+      "commit": "9019c46",
       "name": "Catthode",
       "index": 57,
       "license": "MIT",
@@ -690,7 +690,7 @@
     },
     {
       "full_name": "f17mkx/everyday-themes",
-      "commit": "16e35b6",
+      "commit": "e80cb6e",
       "name": "everyday",
       "index": 68,
       "license": "MIT",
@@ -980,7 +980,7 @@
     },
     {
       "full_name": "kjanko/lumina-homeassistant-theme",
-      "commit": "1004eef",
+      "commit": "661dc41",
       "name": "Lumina",
       "index": 97,
       "license": "MIT",
@@ -1170,7 +1170,7 @@
     },
     {
       "full_name": "robex2005/MorphHomeX",
-      "commit": "b91142a",
+      "commit": "bd1a938",
       "name": "morphhomex-light",
       "index": 116,
       "license": "MIT",
@@ -1190,7 +1190,7 @@
     },
     {
       "full_name": "sajiko5821/Dark-Orange",
-      "commit": "7dd4316",
+      "commit": "8b6a370",
       "name": "Dark Orange",
       "index": 118,
       "license": "MIT",
@@ -1280,7 +1280,7 @@
     },
     {
       "full_name": "th3jesta/ha-lcars",
-      "commit": "0c4ce18",
+      "commit": "99fcf0b",
       "name": "LCARS 25C",
       "index": 127,
       "license": "MIT",
