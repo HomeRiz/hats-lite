@@ -2,6 +2,7 @@ import type { ThemeEntry } from "../lib/types";
 import { isRecord, normalizeTheme } from "./previewData";
 import { resolveVars } from "../lib/previewScope";
 import type { PreviewMode, ThemeBundle } from "./contract";
+import { firstVisibleName, isHiddenThemeName } from "./themeVisibility";
 
 export const THEME_CACHE_KEY = "hats_lite_theme_cache";
 export const THEME_CACHE_MAX = 120;
@@ -39,7 +40,7 @@ export function parseCachedTheme(raw: unknown): CachedTheme | null {
 }
 
 export function firstTheme(bundle: ThemeBundle): CachedTheme | null {
-  const name = Object.keys(bundle)[0];
+  const name = firstVisibleName(Object.keys(bundle));
   if (name === undefined) return null;
   const stored = bundle[name] as unknown;
   if (!isRecord(stored)) return null;
@@ -78,7 +79,7 @@ export class ThemeCache {
       for (const item of parsed) {
         if (!Array.isArray(item) || typeof item[0] !== "string") continue;
         const theme = parseCachedTheme(item[1]);
-        if (theme && !tooLarge(theme)) this.slots.set(item[0], { theme });
+        if (theme && !tooLarge(theme) && !isHiddenThemeName(theme.name)) this.slots.set(item[0], { theme });
       }
       this.trim();
     } catch {

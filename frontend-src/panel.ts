@@ -33,7 +33,7 @@ import { removedInUse } from "./panel/themeReset";
 import { ROUTE_TABS, itemFromFullName, type RouteItem, type RouteTab } from "./panel/route";
 import { RouteTabs } from "./panel/routeTabs";
 import { strings } from "./panel/strings";
-import { visibleThemeNames } from "./panel/themeVisibility";
+import { isHiddenThemeName, visibleThemeNames } from "./panel/themeVisibility";
 
 export class HatsLitePanel extends LitElement {
   static properties = {
@@ -225,7 +225,8 @@ export class HatsLitePanel extends LitElement {
     if (isDefaultEntry(detail?.entry)) return this.showUnlisted(defaultCandidate(), this.previewMode);
     const names = Object.keys(detail?.themes ?? {});
     if (names.length === 0) return;
-    const first = detail.theme && names.includes(detail.theme) ? detail.theme : (visibleThemeNames(names)[0] ?? names[0]);
+    const chosen = detail.theme && names.includes(detail.theme) && !isHiddenThemeName(detail.theme) ? detail.theme : undefined;
+    const first = chosen ?? visibleThemeNames(names)[0] ?? names[0];
     this.pickToken += 1;
     this.fileStatus = "";
     this.entry = detail.entry;

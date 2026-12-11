@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isHiddenThemeName, visibleThemeNames } from "./themeVisibility";
+import { firstVisibleName, isHiddenThemeName, visibleThemeNames } from "./themeVisibility";
 
 describe("isHiddenThemeName", () => {
   it("hides the LCARS placeholder keys in any case", () => {
@@ -43,5 +43,20 @@ describe("visibleThemeNames", () => {
 
   it("returns an empty list for an empty input", () => {
     expect(visibleThemeNames([])).toEqual([]);
+  });
+});
+
+describe("firstVisibleName", () => {
+  it("skips placeholder blocks at the top of a file", () => {
+    const names = ["________Common Base (Do Not Use)", "________Common Base 2 (Do Not Use)", "Metro Red", "Fluent Red"];
+    expect(firstVisibleName(names)).toBe("Metro Red");
+  });
+
+  it("falls back to the first name when every name is a placeholder", () => {
+    expect(firstVisibleName(["DO NOT USE a", "DO NOT USE b"])).toBe("DO NOT USE a");
+  });
+
+  it("returns undefined for an empty list", () => {
+    expect(firstVisibleName([])).toBeUndefined();
   });
 });

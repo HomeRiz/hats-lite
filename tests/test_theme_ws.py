@@ -261,3 +261,22 @@ async def test_ws_size_gate_measures_only_the_selected_theme(hass, setup, hass_w
         everything = await _call(client, 2)
     assert selected["success"] is True
     assert everything["error"]["code"] == "theme_too_large"
+
+
+def test_summary_skips_placeholder_blocks():
+    from custom_components.hats_lite.theme_api import summarize
+
+    themes = {
+        "________Common Base (Do Not Use)": {"vars": {"primary-color": "#000"}},
+        "Metro Red": {"vars": {"primary-color": "#e51400"}},
+    }
+    out = summarize(themes)
+    assert list(out["themes"]) == ["Metro Red"]
+    assert out["names"] == ["________Common Base (Do Not Use)", "Metro Red"]
+
+
+def test_summary_keeps_the_first_name_when_all_are_placeholders():
+    from custom_components.hats_lite.theme_api import summarize
+
+    out = summarize({"DO NOT USE a": {"vars": {}}, "DO NOT USE b": {"vars": {}}})
+    assert list(out["themes"]) == ["DO NOT USE a"]

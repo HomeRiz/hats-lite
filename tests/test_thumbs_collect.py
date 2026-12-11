@@ -326,3 +326,13 @@ def test_finalize_writes_nothing_below_floor(tmp_path):
     assert not ok and not out.exists()
     report, ok = tc.finalize(out, records, {}, 5, 0)
     assert ok and (out / "data.json").is_file()
+
+
+async def test_collect_skips_placeholder_blocks():
+    async def placeholder_yaml(full_name, commit):
+        return "____Common Base (Do Not Use):\n  primary-color: black\nMetro Red:\n  primary-color: red\n"
+
+    records, failures = await tc.collect([entry("m/metro")], placeholder_yaml, fake_license, "licensed", 1)
+    assert not any(failures.values())
+    assert records[0]["theme"] == "Metro Red"
+    assert records[0]["vars"]["primary-color"] == "red"
