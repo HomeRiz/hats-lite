@@ -8,12 +8,15 @@ DESIGNER = "My Theme:\n  primary-color: '#112233'\n"
 ORIGINAL = "Amberlight:\n  primary-color: '#445566'\n"
 
 
-def test_only_designer_files_are_listed_and_originals_are_left_out(tmp_path):
+def test_top_level_theme_files_are_listed_without_originals_or_placeholders(tmp_path):
     (tmp_path / "hats_lite_my-theme-abc123.yaml").write_text(DESIGNER)
     (tmp_path / "hats_lite_amberlight-def456.yaml").write_text(ORIGINAL)
-    (tmp_path / "other.yaml").write_text("Other:\n  primary-color: '#000000'\n")
+    (tmp_path / "forest.yaml").write_text("Made in HATS:\n  primary-color: '#000000'\n")
+    (tmp_path / "anchors.yaml").write_text("Do Not Use:\n  primary-color: '#000000'\n")
     (tmp_path / "hats_lite_broken-000000.yaml").write_text("{{{")
-    assert read_local_names(str(tmp_path)) == ["My Theme"]
+    (tmp_path / "from-marketplace").mkdir()
+    (tmp_path / "from-marketplace" / "pack.yaml").write_text("Pack:\n  primary-color: '#000000'\n")
+    assert read_local_names(str(tmp_path)) == ["Made in HATS", "My Theme"]
 
 
 def test_a_missing_folder_gives_an_empty_list(tmp_path):
