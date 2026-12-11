@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, patch
 from custom_components.hats_lite import theme_api
 from custom_components.hats_lite.theme_fetch import fetch_theme_yaml
 
-from tests.test_theme_fetch import Resp, Session
+from test_theme_fetch import Resp, Session
 
 LISTING = "https://data.jsdelivr.com/v1/packages/gh/a/b@abc1234?structure=flat"
 RAW = "https://raw.githubusercontent.com/a/b/abc1234/"
