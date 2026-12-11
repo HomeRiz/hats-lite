@@ -25,6 +25,7 @@ MAX_PATH = 300
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=20, sock_connect=8)
 MAX_TREE_BYTES = 4 * 1024 * 1024
 MAX_DEFAULT_PROBES = 4
+MAX_SIBLINGS = 11
 SKIPPED_NAMES = {
     "hacs",
     "config",
@@ -107,6 +108,10 @@ def _validate(full_name, commit):
         raise _invalid("Invalid commit")
     if _bad_segments(commit):
         raise _invalid("Invalid commit")
+
+
+class PackText(str):
+    siblings = ()
 
 
 def _bad_segments(value):
@@ -328,9 +333,42 @@ async def _fetch_default(session, full_name, commit, error):
     raise error
 
 
+def _sibling_paths(paths, picked):
+    folder = picked.rsplit("/", 1)[0] if "/" in picked else ""
+    if folder != "themes" and not folder.startswith("themes/"):
+        return []
+    found = [
+        path
+        for path in paths
+        if path != picked
+        and path.rsplit("/", 1)[0] == folder
+        and _is_yaml(path)
+        and not _bad_segments(path)
+        and _basename(path) not in SKIPPED_NAMES
+    ]
+    return sorted(found)[:MAX_SIBLINGS]
+
+
+async def _fetch_siblings(session, full_name, commit, paths, budget):
+    texts = []
+    for path in paths:
+        url = RAW_URL.format(full_name=_quote(full_name), commit=_quote(commit), path=_quote(path))
+        try:
+            body = await _get_body(session, url)
+            text = body.decode("utf-8", errors="strict")
+        except (ThemeFetchError, UnicodeDecodeError):
+            continue
+        budget -= len(body)
+        if budget < 0:
+            break
+        texts.append(text)
+    return tuple(texts)
+
+
 async def fetch_theme_yaml(session, full_name, commit, path=None):
     _validate(full_name, commit)
     body = None
+    siblings = []
     if path is None:
         try:
             paths, truncated = await list_yaml_files(session, full_name, commit)
@@ -340,6 +378,7 @@ async def fetch_theme_yaml(session, full_name, commit, path=None):
             body = await _fetch_default(session, full_name, commit, err)
         else:
             path = pick_theme_path(paths, full_name.split("/")[-1], truncated)
+            siblings = _sibling_paths(paths, path)
     if body is None:
         _check_path(path)
         url = RAW_URL.format(
@@ -347,6 +386,14 @@ async def fetch_theme_yaml(session, full_name, commit, path=None):
         )
         body = await _get_body(session, url)
     try:
-        return body.decode("utf-8", errors="strict")
+        text = body.decode("utf-8", errors="strict")
     except UnicodeDecodeError as err:
         raise ThemeFetchError("Theme file is not valid text", code=INVALID_THEME) from err
+    extra = await _fetch_siblings(
+        session, full_name, commit, siblings, MAX_THEME_BYTES - len(body)
+    )
+    if not extra:
+        return text
+    pack = PackText(text)
+    pack.siblings = extra
+    return pack

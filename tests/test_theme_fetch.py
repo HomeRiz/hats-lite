@@ -145,7 +145,7 @@ def _files(*names):
 async def test_jsdelivr_listing_is_used_first():
     session = Session({JSD: _files("/README.md", "/themes/x.yaml", "/themes/y.yml"), RAW: Resp(body=b"X:\n  a: b\n")})
     assert "a: b" in await fetch_theme_yaml(session, "a/b", "abc1234")
-    assert session.urls == [JSD, RAW]
+    assert session.urls == [JSD, RAW, RAW.replace("x.yaml", "y.yml")]
 
 
 async def test_falls_back_to_github_tree_on_jsdelivr_failures():

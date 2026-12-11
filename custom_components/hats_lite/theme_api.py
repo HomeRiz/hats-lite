@@ -168,6 +168,18 @@ async def _fetch(session, full_name, commit, path):
     return await fetch_theme_yaml(session, full_name, commit, path)
 
 
+def parse_pack(text, siblings=()):
+    themes = parse_themes(str(text))
+    for sibling in siblings:
+        try:
+            more = parse_themes(sibling)
+        except Exception:
+            continue
+        for name, entry in more.items():
+            themes.setdefault(name, entry)
+    return themes
+
+
 async def _load(hass, session, full_name, commit, path, user_id):
     if _is_original(full_name):
         path = None
@@ -179,7 +191,9 @@ async def _load(hass, session, full_name, commit, path, user_id):
         except ThemeFetchError as err:
             raise ThemeLoadError(err.code, str(err), transient=err.transient) from err
         try:
-            return await hass.async_add_executor_job(parse_themes, text)
+            return await hass.async_add_executor_job(
+                parse_pack, text, getattr(text, "siblings", ())
+            )
         except ThemeTooLargeError as err:
             raise ThemeLoadError(TOO_LARGE, TOO_LARGE_MESSAGE) from err
         except ThemeError as err:
