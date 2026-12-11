@@ -4,8 +4,12 @@ All notable changes are listed here. The format follows Keep a Changelog and the
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-11
+
 ### Fixed
 
+- Theme files made in HATS, or added by hand to the top of the themes folder, now appear in the Gallery under Local-Only-Theme and can be applied.
+- Packs that ship one file per theme, such as Frosted Glass, offer all their themes in the preview.
 - Theme files that start with blocks marked Do Not Use, such as Metrology, now open the preview on their first real theme. Installing them no longer ends with a message that Home Assistant has not loaded the theme.
 
 ### Changed
